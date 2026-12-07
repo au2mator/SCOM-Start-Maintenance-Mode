@@ -10,6 +10,7 @@
 # v 1.3 Powershell 7 ready, v1.4 Template
 # v 2.0 Migrated to Code Template V 2.0 (au2mator Hook, a2m_ variables, KeyVault/Stored/Other authentication,
 #       multi language mails via Graph API or SMTP, multi language end user texts, log levels)
+# v 2.1 Bugfixes: -ErrorAction Stop for the remote call (errors reported as ERROR), escaped $select in Teams Card URL
 #
 # Init Release: 03.02.2020
 # Last Update: 07.12.2026
@@ -1065,7 +1066,8 @@ Function Send-TeamsCard ($ServiceName, $Recipient, $RequestID, $RequestStatus, $
     if ($ToChannel) {
         Write-au2matorLog -Type INFO -Text "Send Card to Channel"
         #Get ID for the Team
-        $URLgetteamid = "https://graph.microsoft.com/v1.0/groups?$select=id,resourceProvisioningOptions,displayName"
+        # Fix v2.1: escape $select so it is sent to Graph instead of being expanded as an (empty) PowerShell variable
+        $URLgetteamid = "https://graph.microsoft.com/v1.0/groups?`$select=id,resourceProvisioningOptions,displayName"
         $TeamID = ((Invoke-RestMethod -Method GET -Uri $URLgetteamid  -Headers $headers).value | Where-Object -property displayName -value $TeamName -eq).id
 
 
@@ -1190,11 +1192,12 @@ Write-au2matorLog -Type INFO -Text "Try to start Maintenance Mode"
 try {
     $EndTime = (get-date).AddMinutes(($c_DurartionInMinutes))
 
+    # Fix v2.1: -ErrorAction Stop (see -ArgumentList line) so errors of the remote script block land in the catch block
     Invoke-Command -ComputerName $OpsmgrServer -ScriptBlock {
         param($c_ScomDA, $EndTime, $c_Reason, $c_Comment)
         Import-Module OperationsManager
         Get-SCOMClassInstance -DisplayName $c_ScomDA | Where-Object -Property FullName -Value "Service_*" -Like |  Start-SCOMMaintenanceMode -EndTime $EndTime -Reason $c_Reason -Comment $c_Comment
-    } -ArgumentList  $c_ScomDA, $EndTime, $c_Reason, $c_Comment
+    } -ArgumentList  $c_ScomDA, $EndTime, $c_Reason, $c_Comment -ErrorAction Stop
 
 
     Write-au2matorLog -Type INFO -Text "Maintenance Mode started"
