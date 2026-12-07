@@ -18,6 +18,7 @@ A ready-to-use PowerShell service for the **au2mator Self-Service Portal**: star
 
 ## Requirements
 
+- au2mator 5.0.8 or later for the au2mator Hook (default, `$a2m_useau2matorHook = $true`). With older versions set `$a2m_useau2matorHook = $false`; the script then reads the request data from the au2mator database.
 - au2mator Self-Service Portal with the PowerShell runner configured (see *Getting Started*).
 - PowerShell module: `OperationsManager`.
 - Access to the **Microsoft Graph API** with an app registration in Microsoft Entra ID.
@@ -44,6 +45,8 @@ Main PowerShell commands in the custom code region: `Get-SCOMClassInstance`, `St
 - v 1.2 New Code Template
 - v 1.3 Powershell 7 ready, v1.4 Template
 - Initial release: 03.02.2020, last update: 08.09.2021
+- v 2.0 Migrated to Code Template V 2.0 (au2mator Hook, `a2m_` variables, KeyVault/Stored/Other authentication, multi-language mails), 07.12.2026
+- v 2.1 Bugfixes, 07.12.2026
 
 ## FAQ
 
